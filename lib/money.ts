@@ -16,3 +16,21 @@ export function formatMoney(
   if (!Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER / 100) return "—"
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)} ₸`
 }
+
+/** Display a validated min–max amount range with a single trailing currency sign. */
+export function formatMoneyRange(
+  min: string | null | undefined,
+  max: string | null | undefined,
+  currency: string,
+  locale = "ru-RU",
+): string {
+  const formattedMin = formatMoney(min, currency, locale)
+  const formattedMax = formatMoney(max, currency, locale)
+  if (formattedMin === "—" || formattedMax === "—") return "—"
+  const minValue = Number(min)
+  const maxValue = Number(max)
+  if (minValue > maxValue) return "—"
+  if (minValue === maxValue) return formattedMin
+  const suffix = " ₸"
+  return `${formattedMin.slice(0, -suffix.length)} – ${formattedMax}`
+}
