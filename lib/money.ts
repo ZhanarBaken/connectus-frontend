@@ -2,6 +2,27 @@
  * only: never write this assumption back as a captured contract currency. */
 export const LEGACY_ORDER_CURRENCY = "KZT"
 
+/** Display a validated min–max range of stored amounts. Reuses formatMoney validation. */
+export function formatMoneyRange(
+  min: string | number | null | undefined,
+  max: string | number | null | undefined,
+  currency: string,
+  locale = "ru-RU",
+): string {
+  const toStr = (v: string | number | null | undefined) => (typeof v === "number" ? String(v) : v)
+  const minStr = toStr(min)
+  const maxStr = toStr(max)
+  const fmtMin = formatMoney(minStr, currency, locale)
+  const fmtMax = formatMoney(maxStr, currency, locale)
+  if (fmtMin === "—" || fmtMax === "—") return "—"
+  const a = Number(minStr)
+  const b = Number(maxStr)
+  if (a > b) return "—"
+  if (a === b) return fmtMin
+  const suffix = " ₸"
+  return `${fmtMin.slice(0, -suffix.length)} – ${fmtMax.slice(0, -suffix.length)} ₸`
+}
+
 /** Display a validated stored amount. No conversion or commission arithmetic. */
 export function formatMoney(
   amount: string | null | undefined,
